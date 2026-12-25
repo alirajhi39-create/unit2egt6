@@ -127,12 +127,30 @@ export function MosqueHeroIllustration({ className = "" }: { className?: string 
         <path d="M600 478 q5 -11 13 -8 q3 -9 10 -2 q8 -3 10 7 q8 1 6 9 l-5 2 l-2 -7 q-3 5 -6 5 l-2 8 l-5 0 l2 -10 q-7 -2 -8 -8 q-6 3 -13 2 Z" />
       </g>
 
-      {/* Timeline ribbon */}
-      <rect x="200" y="470" width="400" height="64" rx="18" fill="#ffffff" stroke="#15803d" strokeWidth="3" />
-      <circle cx="232" cy="502" r="12" fill="#15803d" />
-      <text x="232" y="507" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="900" fontFamily="Cairo, sans-serif">1</text>
-      <text x="252" y="496" fill="#14532d" fontSize="15" fontWeight="900" fontFamily="Cairo, sans-serif">الدرعية 850هـ</text>
-      <text x="252" y="516" fill="#b45309" fontSize="13" fontWeight="800" fontFamily="Cairo, sans-serif">الدولة الأولى 1139هـ • الثانية 1240هـ • المملكة 1351هـ</text>
+      {/* Timeline ribbon — نصوص موسّطة بالكامل داخل الشريط لتظهر بشكل صحيح في اتجاه RTL */}
+      <rect x="150" y="466" width="500" height="70" rx="18" fill="#ffffff" stroke="#15803d" strokeWidth="3" />
+      <text
+        x="400"
+        y="496"
+        textAnchor="middle"
+        fill="#14532d"
+        fontSize="17"
+        fontWeight="900"
+        fontFamily="Cairo, sans-serif"
+      >
+        🏛️ الدرعية 850هـ — تأسيس الدولة الأولى 1139هـ
+      </text>
+      <text
+        x="400"
+        y="520"
+        textAnchor="middle"
+        fill="#b45309"
+        fontSize="13"
+        fontWeight="800"
+        fontFamily="Cairo, sans-serif"
+      >
+        الدولة الثانية 1240هـ • دخول الرياض 1319هـ • توحيد المملكة 1351هـ
+      </text>
 
       {[70, 140, 730, 690, 470].map((x, i) => (
         <path

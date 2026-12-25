@@ -490,10 +490,10 @@ export default function StudentLessonPage() {
 
                 <div className="relative mx-auto w-full max-w-md">
                   <MosqueHeroIllustration className="h-auto w-full animate-float rounded-[2rem] shadow-xl shadow-emerald-900/10" />
-                  <span className="pointer-events-none absolute -right-3 -top-3 animate-twinkle text-4xl">
+                  <span className="pointer-events-none absolute right-2 -top-3 animate-twinkle text-4xl">
                     ✨
                   </span>
-                  <span className="pointer-events-none absolute -bottom-3 -left-2 animate-twinkle text-4xl">
+                  <span className="pointer-events-none absolute bottom-1 left-2 animate-twinkle text-4xl">
                     ⭐
                   </span>
                 </div>

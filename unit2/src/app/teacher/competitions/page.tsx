@@ -71,6 +71,11 @@ function CompetitionsArchiveInner() {
   );
   const [list, setList] = useState<CompetitionListItem[]>([]);
   const [report, setReport] = useState<CompetitionReport | null>(null);
+  const [editingPlayer, setEditingPlayer] = useState<{
+    id: number;
+    name: string;
+    score: number;
+  } | null>(null);
 
   const loadList = useCallback(async () => {
     setState("loading");
@@ -122,6 +127,59 @@ function CompetitionsArchiveInner() {
       });
       if (res.ok) void loadList();
     } catch {}
+  }
+
+  // تعديل اسم/نقاط متسابق داخل تقرير المسابقة المحفوظة
+  async function handleSavePlayerEdit() {
+    if (!editingPlayer || !report) return;
+    const cleaned = editingPlayer.name.trim().replace(/\s+/g, " ");
+    if (cleaned.length < 2) {
+      window.alert("اكتب اسماً صحيحاً (حرفان على الأقل)");
+      return;
+    }
+    try {
+      const res = await teacherFetch(
+        `/api/competitions/${report.competition.code}/players/${editingPlayer.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: cleaned,
+            score: editingPlayer.score,
+          }),
+        }
+      );
+      if (res.ok) {
+        setEditingPlayer(null);
+        await loadReport(report.competition.id);
+      } else {
+        window.alert("تعذر حفظ التعديل");
+      }
+    } catch {
+      window.alert("تأكد من تسجيل الدخول كمعلم");
+    }
+  }
+
+  // حذف متسابق من التقرير (مثلاً دخل الغرفة مرتين بنفس الاسم)
+  async function handleDeletePlayer(playerId: number, playerName: string) {
+    if (!report) return;
+    if (
+      !window.confirm(
+        `حذف المتسابق «${playerName}» من نتائج هذه المسابقة؟ (مناسب لحذف الدخول المكرر بنفس الاسم)`
+      )
+    ) {
+      return;
+    }
+    try {
+      const res = await teacherFetch(
+        `/api/competitions/${report.competition.code}/players/${playerId}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) await loadReport(report.competition.id);
+      else window.alert("تعذر الحذف");
+    } catch {
+      window.alert("تأكد من تسجيل الدخول كمعلم");
+    }
   }
 
   if (state === "unauth") {
@@ -254,9 +312,14 @@ function CompetitionsArchiveInner() {
 
           {/* جدول الترتيب الكامل */}
           <section>
-            <h2 className="text-lg font-black text-mosque-deep">
-              📋 الترتيب الكامل للمتسابقين ({players.length})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-black text-mosque-deep">
+                📋 الترتيب الكامل للمتسابقين ({players.length})
+              </h2>
+              <span className="no-print text-xs font-bold text-slate-400">
+                يمكنك ✏️ تعديل الاسم/النقاط أو 🗑️ حذف الدخول المكرر قبل الطباعة
+              </span>
+            </div>
             <table className="mt-3 w-full text-right text-sm border border-emerald-200">
               <thead className="bg-mosque-mint text-xs font-black text-mosque-deep">
                 <tr>
@@ -268,6 +331,9 @@ function CompetitionsArchiveInner() {
                   </th>
                   <th className="p-2.5 border-b border-emerald-200">
                     أجاب عن
+                  </th>
+                  <th className="no-print p-2.5 border-b border-emerald-200">
+                    إجراءات
                   </th>
                 </tr>
               </thead>
@@ -289,6 +355,32 @@ function CompetitionsArchiveInner() {
                     </td>
                     <td className="p-2.5 font-bold text-slate-500">
                       {p.answeredCount} / {competition.totalQuestions}
+                    </td>
+                    <td className="no-print p-2.5">
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingPlayer({
+                              id: p.id,
+                              name: p.name,
+                              score: p.score,
+                            })
+                          }
+                          className="rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-xs font-black text-mosque-deep hover:bg-mosque-mint cursor-pointer"
+                          title="تعديل الاسم والنقاط"
+                        >
+                          ✏️ تعديل
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeletePlayer(p.id, p.name)}
+                          className="rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-black text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          title="حذف من التقرير (مناسب للدخول المكرر)"
+                        >
+                          🗑️ حذف
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -352,6 +444,66 @@ function CompetitionsArchiveInner() {
             </div>
           </div>
         </article>
+
+        {/* نافذة تعديل اسم المتسابق ونقاطه في التقرير */}
+        {editingPlayer && (
+          <div className="no-print fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleSavePlayerEdit();
+              }}
+              className="card w-full max-w-md animate-pop p-6 space-y-4"
+            >
+              <h3 className="text-xl font-black text-mosque-deep">
+                ✏️ تعديل بيانات المتسابق في التقرير
+              </h3>
+              <div>
+                <label className="mb-1 block text-sm font-black text-slate-700">
+                  الاسم
+                </label>
+                <input
+                  value={editingPlayer.name}
+                  onChange={(e) =>
+                    setEditingPlayer({ ...editingPlayer, name: e.target.value })
+                  }
+                  required
+                  autoFocus
+                  className="w-full rounded-xl border-2 border-emerald-200 px-3.5 py-2.5 font-bold outline-none focus:border-mosque-teal"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-black text-slate-700">
+                  النقاط
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={editingPlayer.score}
+                  onChange={(e) =>
+                    setEditingPlayer({
+                      ...editingPlayer,
+                      score: Math.max(0, Math.round(Number(e.target.value))),
+                    })
+                  }
+                  className="w-full rounded-xl border-2 border-emerald-200 px-3.5 py-2.5 font-bold outline-none focus:border-mosque-teal"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingPlayer(null)}
+                  className="btn-ghost px-4 py-2 text-sm"
+                >
+                  إلغاء
+                </button>
+                <button type="submit" className="btn-primary px-5 py-2 text-sm">
+                  حفظ التعديلات
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     );
   }

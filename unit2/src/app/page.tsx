@@ -5,6 +5,7 @@ import {
   MosqueHeroIllustration,
 } from "@/components/MosqueHeroIllustration";
 import { StationPlayer } from "@/components/StationPlayer";
+import { mergeSlides } from "@/lib/effective-lesson";
 import {
   calcPercent,
   calcStars,
@@ -157,15 +158,24 @@ export default function StudentLessonPage() {
   }, []);
 
   const activeSlides = useMemo(() => {
+    const merged = mergeSlides(settings);
     const enabled = new Set(settings.enabledSlideKeys);
-    const filtered = STATIONS.filter((s) => enabled.has(s.key));
-    return filtered.length > 0 ? filtered : STATIONS;
-  }, [settings.enabledSlideKeys]);
+    const filtered = merged.filter((s) => enabled.has(s.key));
+    return filtered.length > 0 ? filtered : merged;
+  }, [settings.enabledSlideKeys, settings.customSlides]);
 
   const activeMaxScore = useMemo(
     () => activeSlides.reduce((sum, s) => sum + s.maxPoints, 0),
     [activeSlides]
   );
+
+  // هوية الدرس المخصصة من لوحة المعلم
+  const lessonTitle = settings.lessonTitle || LESSON_TITLE;
+  const subjectTitle = settings.subjectTitle || SUBJECT_TITLE;
+  const gradeTitle = settings.gradeTitle || GRADE_TITLE;
+  const unitLabel = settings.unitLabel || UNIT_LABEL;
+  const pagesRange = settings.pagesRange || PAGES_RANGE;
+  const heroBadge = settings.heroTitleBadge || HERO_TITLE_BADGE;
 
   function persistProgress(next: StudentProgress | null) {
     setProgress(next);
@@ -367,7 +377,7 @@ export default function StudentLessonPage() {
                 {settings.schoolName}
               </p>
               <p className="text-xs font-bold text-slate-500 sm:text-sm">
-                {SUBJECT_TITLE}
+                {subjectTitle}
               </p>
             </div>
           </button>
@@ -413,11 +423,11 @@ export default function StudentLessonPage() {
               <div className="relative grid items-center gap-8 lg:grid-cols-2">
                 <div className="space-y-5 text-center lg:text-right">
                   <span className="inline-flex items-center gap-2 rounded-full bg-mosque-mint px-4 py-1.5 text-sm font-black text-mosque-deep">
-                    📗 {UNIT_LABEL} • {GRADE_TITLE} • ص {PAGES_RANGE}
+                    📗 {unitLabel} • {gradeTitle} • ص {pagesRange}
                   </span>
 
                   <h1 className="font-amiri text-4xl font-bold leading-snug text-mosque-deep sm:text-5xl lg:text-6xl">
-                    {LESSON_TITLE}
+                    {lessonTitle}
                   </h1>
 
                   <p className="text-lg font-bold leading-loose text-slate-600 sm:text-xl">
@@ -426,9 +436,9 @@ export default function StudentLessonPage() {
                       {activeSlides.length} شرائح
                     </span>
                     : استكشف تاريخ وطنك، رتّب الأحداث، حلّل الأسباب، وأجب عن
-                    مراجعة الوحدة الثانية… ثم احصل على شهادة{" "}
+                    مراجعة {unitLabel}… ثم احصل على شهادة{" "}
                     <span className="font-black text-mosque-green">
-                      «{HERO_TITLE_BADGE}»
+                      «{heroBadge}»
                     </span>
                     !
                   </p>
@@ -763,7 +773,7 @@ export default function StudentLessonPage() {
                     <p className="mt-2 text-lg font-bold text-slate-600">
                       حَصَلْتَ عَلَى لَقَبِ{" "}
                       <span className="font-black text-mosque-green">
-                        «{HERO_TITLE_BADGE}»
+                        «{heroBadge}»
                       </span>{" "}
                       — تَقْدِيرُكَ:{" "}
                       <span className="font-black text-mosque-gold-dark">
@@ -863,6 +873,11 @@ export default function StudentLessonPage() {
                     }
                     schoolName={settings.schoolName}
                     teacherName={settings.teacherName}
+                    subjectTitle={subjectTitle}
+                    gradeTitle={gradeTitle}
+                    unitLabel={unitLabel}
+                    lessonShortTitle={settings.lessonShortTitle}
+                    heroBadge={heroBadge}
                   />
 
                   {/* Per-slide Summary */}
@@ -911,8 +926,8 @@ export default function StudentLessonPage() {
       <footer className="no-print border-t border-emerald-100 bg-white/75 py-4 text-center text-xs font-bold text-slate-500 sm:text-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4">
           <p>
-            🏛️ {settings.schoolName} • {GRADE_TITLE} • {UNIT_LABEL}:{" "}
-            {LESSON_TITLE} • ص {PAGES_RANGE}
+            🏛️ {settings.schoolName} • {gradeTitle} • {unitLabel}:{" "}
+            {lessonTitle} • ص {pagesRange}
           </p>
           <div className="flex items-center gap-4">
             <Link

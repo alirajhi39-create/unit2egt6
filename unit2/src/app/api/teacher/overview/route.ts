@@ -1,6 +1,8 @@
 import { db, ensureSchema } from "@/db";
 import { attempts, stationResults, students } from "@/db/schema";
-import { calcPercent, STATIONS } from "@/lib/lesson-data";
+import { mergeSlides } from "@/lib/effective-lesson";
+import { calcPercent } from "@/lib/lesson-data";
+import { appSettings } from "@/db/schema";
 import { isTeacherAuthorized } from "@/lib/teacher-auth";
 import { desc, eq, inArray } from "drizzle-orm";
 
@@ -136,8 +138,18 @@ export async function GET(req: Request) {
           )
         : 0;
 
+    // قراءة إعدادات الدرس ودمج تعديلات المعلم على الشرائح
+    const settingsRow = await db
+      .select()
+      .from(appSettings)
+      .where(eq(appSettings.key, "lesson_settings"))
+      .limit(1);
+    const mergedStations = mergeSlides(
+      settingsRow[0] ? (settingsRow[0].value as { customSlides?: Record<string, unknown> }) : null
+    );
+
     // Per-slide performance analytics across all 10 stations
-    const stationAnalytics = STATIONS.map((st, idx) => {
+    const stationAnalytics = mergedStations.map((st, idx) => {
       const matching = allResults.filter((r) => r.stationKey === st.key);
       const count = matching.length;
       const firstTryCount = matching.filter((r) => r.tries === 1).length;

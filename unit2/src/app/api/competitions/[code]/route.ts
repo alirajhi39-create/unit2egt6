@@ -1,10 +1,33 @@
 import { db, ensureSchema } from "@/db";
 import { competitionPlayers, competitions } from "@/db/schema";
-import { COMPETITION_QUESTIONS } from "@/lib/lesson-data";
+import { mergeCompetitionQuestions } from "@/lib/effective-lesson";
+import { appSettings } from "@/db/schema";
+import { normalizeSettings } from "@/lib/settings";
+import type { CompetitionQuestion } from "@/lib/lesson-data";
 import { isTeacherAuthorized } from "@/lib/teacher-auth";
 import { desc, eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
+
+async function getQuestions(): Promise<CompetitionQuestion[]> {
+  try {
+    const rows = await db
+      .select()
+      .from(appSettings)
+      .where(eq(appSettings.key, "lesson_settings"))
+      .limit(1);
+    const settings = rows[0] ? normalizeSettings(rows[0].value) : null;
+    return mergeCompetitionQuestions(settings);
+  } catch {
+    return mergeCompetitionQuestions(null);
+  }
+}
+
+let cachedQuestions: CompetitionQuestion[] | null = null;
+async function getQs(): Promise<CompetitionQuestion[]> {
+  if (!cachedQuestions) cachedQuestions = await getQuestions();
+  return cachedQuestions;
+}
 
 function shuffledOrder(length: number): number[] {
   const arr = Array.from({ length }, (_, i) => i);
@@ -96,9 +119,10 @@ async function resolveAutoAdvance(
   await new Promise((res) => setTimeout(res, 4000));
 
   const nextIdx = comp.questionIndex + 1;
-  const q = COMPETITION_QUESTIONS[nextIdx];
+  const questions = await getQs();
+  const q = questions[nextIdx];
 
-  if (nextIdx >= COMPETITION_QUESTIONS.length || !q) {
+  if (nextIdx >= questions.length || !q) {
     await db
       .update(competitions)
       .set({ status: "finished" })
@@ -153,8 +177,8 @@ export async function GET(
       .where(eq(competitionPlayers.competitionId, comp.id))
       .orderBy(desc(competitionPlayers.score));
 
-    const currentQ =
-      COMPETITION_QUESTIONS[comp.questionIndex] ?? COMPETITION_QUESTIONS[0];
+    const questions = await getQs();
+    const currentQ = questions[comp.questionIndex] ?? questions[0];
     const order = ensureOptionOrder(comp.optionOrder, currentQ.options.length);
     const shuffledOptions = order.map((idx) => currentQ.options[idx]);
     const shuffledAnswer = order.indexOf(currentQ.answer);
@@ -167,7 +191,7 @@ export async function GET(
         classroom: comp.classroom,
         status: comp.status,
         questionIndex: comp.questionIndex,
-        totalQuestions: COMPETITION_QUESTIONS.length,
+        totalQuestions: questions.length,
         questionStartedAt: comp.questionStartedAt
           ? comp.questionStartedAt.toISOString()
           : null,
@@ -231,7 +255,8 @@ export async function PATCH(
     const comp = compRows[0];
 
     if (body.action === "start") {
-      const q = COMPETITION_QUESTIONS[0];
+      const questions = await getQs();
+      const q = questions[0];
       await db
         .update(competitions)
         .set({
@@ -249,9 +274,10 @@ export async function PATCH(
         .where(eq(competitions.id, comp.id));
     } else if (body.action === "next") {
       await markTimeouts(comp.id, comp.questionIndex);
+      const questions = await getQs();
       const nextIdx = comp.questionIndex + 1;
-      const nextQ = COMPETITION_QUESTIONS[nextIdx];
-      if (nextIdx >= COMPETITION_QUESTIONS.length || !nextQ) {
+      const nextQ = questions[nextIdx];
+      if (nextIdx >= questions.length || !nextQ) {
         await db
           .update(competitions)
           .set({ status: "finished" })
@@ -357,8 +383,8 @@ export async function POST(
         return Response.json({ ok: true, alreadyAnswered: true });
       }
 
-      const q =
-        COMPETITION_QUESTIONS[comp.questionIndex] ?? COMPETITION_QUESTIONS[0];
+      const questions = await getQs();
+      const q = questions[comp.questionIndex] ?? questions[0];
       const order = ensureOptionOrder(comp.optionOrder, q.options.length);
       const originalIndex =
         Number.isInteger(option) && option >= 0 && option < order.length

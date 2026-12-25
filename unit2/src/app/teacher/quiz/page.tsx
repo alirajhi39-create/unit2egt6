@@ -1,15 +1,21 @@
 "use client";
 
+import { mergeCompetitionQuestions } from "@/lib/effective-lesson";
 import {
   COMPETITION_QUESTIONS,
   LESSON_SHORT_TITLE,
   shuffleArray,
+  type CompetitionQuestion,
 } from "@/lib/lesson-data";
+import { normalizeSettings } from "@/lib/settings";
 import { playCustomOrSynthEffect } from "@/lib/sound-client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 export default function TwoTeamQuizPage() {
+  const [questions, setQuestions] = useState<CompetitionQuestion[]>(
+    COMPETITION_QUESTIONS
+  );
   const [teamAName, setTeamAName] = useState("فريق السكينة 🕌");
   const [teamBName, setTeamBName] = useState("فريق الوقار 🌟");
   const [scoreA, setScoreA] = useState(0);
@@ -21,7 +27,20 @@ export default function TwoTeamQuizPage() {
   const [secondsLeft, setSecondsLeft] = useState(20);
   const [finished, setFinished] = useState(false);
 
-  const currentQ = COMPETITION_QUESTIONS[qIdx] ?? COMPETITION_QUESTIONS[0];
+  useEffect(() => {
+    fetch("/api/settings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.settings) {
+          setQuestions(
+            mergeCompetitionQuestions(normalizeSettings(d.settings))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const currentQ = questions[qIdx] ?? questions[0];
 
   const shuffledOptions = useMemo(() => {
     const indexed = currentQ.options.map((text, idx) => ({
@@ -55,7 +74,7 @@ export default function TwoTeamQuizPage() {
   }
 
   function handleNext() {
-    if (qIdx + 1 >= COMPETITION_QUESTIONS.length) {
+    if (qIdx + 1 >= questions.length) {
       setFinished(true);
       playCustomOrSynthEffect("complete", {}, 0.9, false);
       return;
@@ -160,7 +179,7 @@ export default function TwoTeamQuizPage() {
               }}
               className="btn-primary px-8 py-3.5 text-lg"
             >
-              🚀 ابدأ المسابقة ({COMPETITION_QUESTIONS.length} أسئلة)
+              🚀 ابدأ المسابقة ({questions.length} أسئلة)
             </button>
           </section>
         )}
@@ -169,7 +188,7 @@ export default function TwoTeamQuizPage() {
           <section className="card animate-pop p-6 sm:p-8 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="rounded-full bg-mosque-mint px-4 py-1 text-sm font-black text-mosque-deep">
-                السؤال {qIdx + 1} من {COMPETITION_QUESTIONS.length} •{" "}
+                السؤال {qIdx + 1} من {questions.length} •{" "}
                 {currentQ.page}
               </span>
               <span
@@ -219,7 +238,7 @@ export default function TwoTeamQuizPage() {
                   onClick={handleNext}
                   className="btn-primary px-8 py-3 text-lg"
                 >
-                  {qIdx + 1 >= COMPETITION_QUESTIONS.length
+                  {qIdx + 1 >= questions.length
                     ? "🏆 إعلان الفائز"
                     : "السؤال التالي ⬅"}
                 </button>

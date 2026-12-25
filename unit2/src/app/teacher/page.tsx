@@ -2,6 +2,10 @@
 
 import { DatabaseStatusBadge } from "@/components/DatabaseStatusBadge";
 import {
+  LessonContentEditor,
+  LessonImagesEditor,
+} from "@/components/LessonCustomization";
+import {
   calcStars,
   formatDateTimeAr,
   formatDurationAr,
@@ -293,6 +297,85 @@ function SettingsAndSlidesManager({
           </div>
         </div>
 
+        {/* هوية الدرس والمادة والصف — قابلة للتخصيص الكامل */}
+        <div className="rounded-2xl border-2 border-dashed border-mosque-teal/40 bg-mosque-mint/40 p-4 space-y-3">
+          <p className="text-base font-black text-mosque-deep">
+            🏷️ هوية الدرس كاملة (اسم الدرس، المادة، الصف، الوحدة، الصفحات، اللقب)
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="block text-xs font-black text-slate-600">
+              عنوان الدرس (الكبير)
+              <input
+                value={settings.lessonTitle}
+                onChange={(e) =>
+                  setSettings({ ...settings, lessonTitle: e.target.value })
+                }
+                className="mt-1 w-full rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-mosque-teal"
+              />
+            </label>
+            <label className="block text-xs font-black text-slate-600">
+              عنوان الدرس (المختصر)
+              <input
+                value={settings.lessonShortTitle}
+                onChange={(e) =>
+                  setSettings({ ...settings, lessonShortTitle: e.target.value })
+                }
+                className="mt-1 w-full rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-mosque-teal"
+              />
+            </label>
+            <label className="block text-xs font-black text-slate-600">
+              المادة
+              <input
+                value={settings.subjectTitle}
+                onChange={(e) =>
+                  setSettings({ ...settings, subjectTitle: e.target.value })
+                }
+                className="mt-1 w-full rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-mosque-teal"
+              />
+            </label>
+            <label className="block text-xs font-black text-slate-600">
+              الصف
+              <input
+                value={settings.gradeTitle}
+                onChange={(e) =>
+                  setSettings({ ...settings, gradeTitle: e.target.value })
+                }
+                className="mt-1 w-full rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-mosque-teal"
+              />
+            </label>
+            <label className="block text-xs font-black text-slate-600">
+              الوحدة
+              <input
+                value={settings.unitLabel}
+                onChange={(e) =>
+                  setSettings({ ...settings, unitLabel: e.target.value })
+                }
+                className="mt-1 w-full rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-mosque-teal"
+              />
+            </label>
+            <label className="block text-xs font-black text-slate-600">
+              نطاق الصفحات
+              <input
+                value={settings.pagesRange}
+                onChange={(e) =>
+                  setSettings({ ...settings, pagesRange: e.target.value })
+                }
+                className="mt-1 w-full rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-mosque-teal"
+              />
+            </label>
+            <label className="block text-xs font-black text-slate-600 sm:col-span-2 lg:col-span-1">
+              لقب الشهادة
+              <input
+                value={settings.heroTitleBadge}
+                onChange={(e) =>
+                  setSettings({ ...settings, heroTitleBadge: e.target.value })
+                }
+                className="mt-1 w-full rounded-xl border-2 border-emerald-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-mosque-teal"
+              />
+            </label>
+          </div>
+        </div>
+
         {/* Slide Presets */}
         <div>
           <p className="text-base font-black text-mosque-deep">
@@ -423,6 +506,22 @@ function SettingsAndSlidesManager({
               className="mt-2 w-full accent-teal-600"
             />
           </div>
+        </div>
+
+        {/* تعديل جميع صور الدرس */}
+        <div className="space-y-2 border-t border-emerald-100 pt-4">
+          <p className="text-base font-black text-mosque-deep">
+            🖼️ تعديل جميع صور الدرس (رفع صور بديلة أو استعادة الأصلية)
+          </p>
+          <LessonImagesEditor settings={settings} onChange={setSettings} />
+        </div>
+
+        {/* تعديل محتوى الشرائح كاملاً */}
+        <div className="space-y-2 border-t border-emerald-100 pt-4">
+          <p className="text-base font-black text-mosque-deep">
+            📝 تعديل محتوى الدرس كاملاً حسب المادة والصف (نصوص وأنشطة وأسئلة كل شريحة)
+          </p>
+          <LessonContentEditor settings={settings} onChange={setSettings} />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 pt-4">

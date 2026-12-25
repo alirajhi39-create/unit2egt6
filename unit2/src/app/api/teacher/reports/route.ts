@@ -1,6 +1,7 @@
 import { db, ensureSchema } from "@/db";
 import { appSettings, attempts, stationResults, students } from "@/db/schema";
-import { calcPercent, STATIONS } from "@/lib/lesson-data";
+import { mergeSlides } from "@/lib/effective-lesson";
+import { calcPercent } from "@/lib/lesson-data";
 import { DEFAULT_SETTINGS, normalizeSettings } from "@/lib/settings";
 import { isTeacherAuthorized } from "@/lib/teacher-auth";
 import { asc, desc, eq, inArray } from "drizzle-orm";
@@ -112,7 +113,17 @@ export async function GET(req: Request) {
           )
         : 0;
 
-    const stationAnalytics = STATIONS.map((st, idx) => {
+    const settingsRow = await db
+      .select()
+      .from(appSettings)
+      .where(eq(appSettings.key, "lesson_settings"))
+      .limit(1);
+    const settings = settingsRow[0]
+      ? normalizeSettings(settingsRow[0].value)
+      : DEFAULT_SETTINGS;
+    const mergedStations = mergeSlides(settings);
+
+    const stationAnalytics = mergedStations.map((st, idx) => {
       const matching = allResults.filter((r) => r.stationKey === st.key);
       const count = matching.length;
       const avg =
@@ -134,16 +145,6 @@ export async function GET(req: Request) {
         avgPercent: avg,
       };
     });
-
-    const settingsRow = await db
-      .select()
-      .from(appSettings)
-      .where(eq(appSettings.key, "lesson_settings"))
-      .limit(1);
-
-    const settings = settingsRow[0]
-      ? normalizeSettings(settingsRow[0].value)
-      : DEFAULT_SETTINGS;
 
     return Response.json({
       ok: true,

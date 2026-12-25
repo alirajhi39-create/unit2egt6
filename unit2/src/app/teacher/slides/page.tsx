@@ -1,6 +1,7 @@
 "use client";
 
 import { StationPlayer } from "@/components/StationPlayer";
+import { mergeSlides } from "@/lib/effective-lesson";
 import {
   UNIT_LABEL,
   LESSON_TITLE,
@@ -41,9 +42,10 @@ export default function TeacherSlidesPresenterPage() {
       .catch(() => {});
   }, []);
 
+  const mergedSlides = mergeSlides(settings);
   const slides = onlyEnabled
-    ? STATIONS.filter((s) => settings.enabledSlideKeys.includes(s.key))
-    : STATIONS;
+    ? mergedSlides.filter((s) => settings.enabledSlideKeys.includes(s.key))
+    : mergedSlides;
 
   const safeIndex = Math.min(index, Math.max(0, slides.length - 1));
   const current = slides[safeIndex] ?? STATIONS[0];

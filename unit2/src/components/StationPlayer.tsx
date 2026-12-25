@@ -1,5 +1,6 @@
 "use client";
 
+import { LESSON_IMAGES } from "@/lib/lesson-images";
 import {
   calcPointsForTries,
   randomPraise,
@@ -39,6 +40,12 @@ export function StationPlayer({
   presenterMode = false,
   onComplete,
 }: StationPlayerProps) {
+  // صور الدرس الفعلية: الأصلية + ما استبدله المعلم من لوحة التحكم
+  const images = useMemo(
+    () => ({ ...LESSON_IMAGES, ...(settings.customImages ?? {}) }),
+    [settings.customImages]
+  );
+
   const [tries, setTries] = useState(0);
   const [done, setDone] = useState(false);
   const [earnedPoints, setEarnedPoints] = useState(station.maxPoints);
@@ -146,6 +153,7 @@ export function StationPlayer({
             station={station}
             done={done}
             presenterMode={presenterMode}
+            images={images}
             onWrong={markIncorrect}
             onSolved={markSolved}
           />
@@ -156,6 +164,7 @@ export function StationPlayer({
             station={station}
             done={done}
             presenterMode={presenterMode}
+            images={images}
             onWrong={markIncorrect}
             onSolved={markSolved}
           />
@@ -176,6 +185,7 @@ export function StationPlayer({
             station={station}
             done={done}
             presenterMode={presenterMode}
+            images={images}
             onWrong={markIncorrect}
             onSolved={markSolved}
           />
@@ -186,6 +196,7 @@ export function StationPlayer({
             station={station}
             done={done}
             presenterMode={presenterMode}
+            images={images}
             onWrong={markIncorrect}
             onSolved={markSolved}
           />
@@ -251,7 +262,7 @@ export function StationPlayer({
   );
 }
 
-function renderBlock(block: LearnBlock, idx: number) {
+function renderBlock(block: LearnBlock, idx: number, images: Record<string, string>) {
   if (block.kind === "image") {
     return (
       <figure
@@ -259,7 +270,7 @@ function renderBlock(block: LearnBlock, idx: number) {
         className="overflow-hidden rounded-3xl border-2 border-emerald-100 bg-white shadow-sm"
       >
         <img
-          src={`/images/${block.scene}.jpg`}
+          src={images[block.scene]}
           alt={block.alt}
           className="mx-auto block h-64 w-full object-cover sm:h-80"
         />
@@ -364,7 +375,7 @@ function renderBlock(block: LearnBlock, idx: number) {
                 </div>
               </div>
               <img
-                src={`/images/${item.scene}.jpg`}
+                src={images[item.scene]}
                 alt={item.badge}
                 className="mt-4 block h-52 w-full rounded-xl border border-amber-100 object-cover"
               />
@@ -382,12 +393,14 @@ function LearnCheckView({
   station,
   done,
   presenterMode,
+  images,
   onWrong,
   onSolved,
 }: {
   station: Extract<StationSlide, { type: "learn-check" }>;
   done: boolean;
   presenterMode: boolean;
+  images: Record<string, string>;
   onWrong: (msg?: string) => void;
   onSolved: (explain?: string, forceFirst?: boolean) => void;
 }) {
@@ -401,7 +414,7 @@ function LearnCheckView({
 
   return (
     <div className="space-y-5">
-      {station.blocks.map((b, i) => renderBlock(b, i))}
+      {station.blocks.map((b, i) => renderBlock(b, i, images))}
 
       {q ? (
         <div className="rounded-3xl border-2 border-emerald-200 bg-emerald-50/40 p-5">
@@ -475,12 +488,14 @@ function TextbookFillView({
   station,
   done,
   presenterMode,
+  images,
   onWrong,
   onSolved,
 }: {
   station: Extract<StationSlide, { type: "textbook-fill" }>;
   done: boolean;
   presenterMode: boolean;
+  images: Record<string, string>;
   onWrong: (msg?: string) => void;
   onSolved: (explain?: string, forceFirst?: boolean) => void;
 }) {
@@ -591,7 +606,7 @@ function TextbookFillView({
               </div>
 
               <img
-                src={`/images/${card.scene}.jpg`}
+                src={images[card.scene]}
                 alt={card.imageAlt}
                 className="mt-3 block h-56 w-full rounded-2xl border border-emerald-100 object-cover"
               />
@@ -778,10 +793,12 @@ function StoryMcqView({
   station,
   done,
   presenterMode,
+  images,
   onWrong,
   onSolved,
 }: {
   station: Extract<StationSlide, { type: "story-mcq" }>;
+  images: Record<string, string>;
   done: boolean;
   presenterMode: boolean;
   onWrong: (msg?: string) => void;
@@ -810,7 +827,7 @@ function StoryMcqView({
 
         <div className="lg:col-span-2">
           <img
-            src={`/images/${station.scene}.jpg`}
+            src={images[station.scene]}
             alt={station.title}
             className="block h-64 w-full overflow-hidden rounded-3xl border-2 border-emerald-100 object-cover shadow-md"
           />
@@ -875,10 +892,12 @@ function MatchDuaView({
   station,
   done,
   presenterMode,
+  images,
   onWrong,
   onSolved,
 }: {
   station: Extract<StationSlide, { type: "match-dua" }>;
+  images: Record<string, string>;
   done: boolean;
   presenterMode: boolean;
   onWrong: (msg?: string) => void;
@@ -989,7 +1008,7 @@ function MatchDuaView({
               }`}
             >
               <img
-                src={`/images/${card.scene}.jpg`}
+                src={images[card.scene]}
                 alt={card.targetLabel}
                 className="block h-60 w-full rounded-2xl object-cover"
               />

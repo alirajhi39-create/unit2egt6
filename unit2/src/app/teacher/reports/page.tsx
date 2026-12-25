@@ -13,6 +13,7 @@ import {
   SUBJECT_TITLE,
 } from "@/lib/lesson-data";
 import type { AppSettings } from "@/lib/settings";
+import { mergeSlides } from "@/lib/effective-lesson";
 import { teacherFetch, UnauthorizedError } from "@/lib/teacher-token";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -123,6 +124,7 @@ function BulkReportsInner() {
   }
 
   const { summary, settings } = data;
+  const stations = mergeSlides(settings);
   const generatedDate = new Date(data.generatedAt);
 
   return (
@@ -355,7 +357,7 @@ function BulkReportsInner() {
                   </tr>
                 </thead>
                 <tbody>
-                  {STATIONS.map((s, idx) => {
+                  {stations.map((s, idx) => {
                     const r = byKey.get(s.key);
                     return (
                       <tr

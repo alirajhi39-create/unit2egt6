@@ -10,6 +10,7 @@ import {
   STATIONS,
 } from "@/lib/lesson-data";
 import type { AppSettings } from "@/lib/settings";
+import { mergeSlides } from "@/lib/effective-lesson";
 import { teacherFetch, UnauthorizedError } from "@/lib/teacher-token";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -99,6 +100,7 @@ export default function TeacherStudentReportPage() {
   }
 
   const byKey = new Map(report.results.map((r) => [r.stationKey, r]));
+  const stations = mergeSlides(report.settings);
 
   return (
     <div className="min-h-screen py-6 px-4 space-y-6">
@@ -140,7 +142,7 @@ export default function TeacherStudentReportPage() {
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-2">
-          {STATIONS.map((s, idx) => {
+          {stations.map((s, idx) => {
             const r = byKey.get(s.key);
             return (
               <div

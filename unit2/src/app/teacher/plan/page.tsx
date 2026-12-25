@@ -10,6 +10,7 @@ import {
   TEACHING_STRATEGIES,
   UNIT_LABEL,
 } from "@/lib/lesson-data";
+import { mergeSlides } from "@/lib/effective-lesson";
 import { DEFAULT_SETTINGS, normalizeSettings } from "@/lib/settings";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -17,6 +18,7 @@ import { useEffect, useState } from "react";
 export default function TeacherLessonPlanPage() {
   const [schoolName, setSchoolName] = useState(DEFAULT_SCHOOL_NAME);
   const [teacherName, setTeacherName] = useState(DEFAULT_SETTINGS.teacherName);
+  const [stations, setStations] = useState(STATIONS);
 
   useEffect(() => {
     fetch("/api/settings", { cache: "no-store" })
@@ -26,6 +28,7 @@ export default function TeacherLessonPlanPage() {
           const norm = normalizeSettings(d.settings);
           setSchoolName(norm.schoolName);
           setTeacherName(norm.teacherName);
+          setStations(mergeSlides(norm));
         }
       })
       .catch(() => {});
@@ -133,7 +136,7 @@ export default function TeacherLessonPlanPage() {
                 </tr>
               </thead>
               <tbody>
-                {STATIONS.map((s, idx) => (
+                {stations.map((s, idx) => (
                   <tr
                     key={s.key}
                     className="border-b border-emerald-100 odd:bg-white even:bg-emerald-50/30"

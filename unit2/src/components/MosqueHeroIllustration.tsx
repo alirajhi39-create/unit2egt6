@@ -161,6 +161,11 @@ export function MosqueCertificate({
   date,
   schoolName,
   teacherName,
+  subjectTitle = SUBJECT_TITLE,
+  gradeTitle = GRADE_TITLE,
+  unitLabel = UNIT_LABEL,
+  lessonShortTitle = LESSON_SHORT_TITLE,
+  heroBadge = HERO_TITLE_BADGE,
 }: {
   name: string;
   classroom: string;
@@ -169,6 +174,11 @@ export function MosqueCertificate({
   date: Date;
   schoolName: string;
   teacherName: string;
+  subjectTitle?: string;
+  gradeTitle?: string;
+  unitLabel?: string;
+  lessonShortTitle?: string;
+  heroBadge?: string;
 }) {
   const percent = calcPercent(score, maxScore);
   const stars = calcStars(score, maxScore);
@@ -236,7 +246,7 @@ export function MosqueCertificate({
               🏛️ {schoolName}
             </p>
             <p className="text-xs font-bold text-slate-500 sm:text-sm">
-              {SUBJECT_TITLE} • {GRADE_TITLE} • {UNIT_LABEL}
+              {subjectTitle} • {gradeTitle} • {unitLabel}
             </p>
           </div>
 
@@ -254,14 +264,14 @@ export function MosqueCertificate({
               الفصل: <span className="text-[#15803d]">{classroom}</span> • لإتقانه
               مراجعة {UNIT_LABEL}:{" "}
               <span className="font-black text-[#14532d]">
-                «{LESSON_SHORT_TITLE}»
+                «{lessonShortTitle}»
               </span>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <span className="rounded-full bg-[#e5f4ea] px-4 py-1.5 text-xs font-black text-[#14532d] sm:text-base">
-              🏅 اللقب: {HERO_TITLE_BADGE}
+              🏅 اللقب: {heroBadge}
             </span>
             <span className="rounded-full bg-[#fde8d0] px-4 py-1.5 text-xs font-black text-[#92600e] sm:text-base">
               📊 النتيجة: {score} / {maxScore} ({percent}% — {getGradeLabel(percent)})
